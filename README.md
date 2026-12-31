@@ -1,89 +1,305 @@
-# Anonymous artifact for local interaction features in Ethereum phishing detection
+# Local Interaction Statistics (UFE) for Ethereum Phishing Detection
 
-This repository is the double-blind review artifact for a controlled evaluation
-of a 12-dimensional block of label-free local interaction statistics on the
-HEIG-Phish benchmark. It contains the frozen experiment notebooks, compact
-machine-readable results, figure-generation code, and protocol records needed
-to inspect the claims in the manuscript.
+Reproducibility artifact for the AMI 2027 camera-ready paper:
+*Beyond Node Attributes: A Controlled Evaluation and Ablation of Local
+Interaction Statistics for Ethereum Phishing Detection*.
+
+The [review snapshot](https://github.com/group23dapf262026-debug/ufe-review-artifact/tree/74f4313f9a735324961d57ccd48f0509d2b9ef7e)
+preserves the original release. This revision documents the differences
+between the executed protocols and public notebooks, updates Figures 1–2,
+and adds the post-review experiments. The six primary training notebooks
+and their reported scores are unchanged.
+
+| Goal | Start here |
+|---|---|
+| Check Tables 4 and 5 without the graph or a GPU | [Aggregate verification](#post-review-experiments-tables-4-and-5) |
+| Train LR, RF and LightGBM for Tables 4 and 5 | [Python package and isolated CPU jobs](#train-the-tabular-models-on-cpu) |
+| Train the three GNN pairs for Table 5 | [Kaggle notebooks](#train-the-three-graph-pairs-on-kaggle) |
+| Reproduce Table 3 and Figure 3 | [Original paired experiments](#main-matched-evaluation-table-3-figure-3) |
+| Trace a table or figure to its inputs | [Provenance](PROVENANCE.md#4-paper-table-and-figure-mapping) |
 
 ## Repository layout
 
-- `code/experiments/`: six matched Baseline--Plus experiments, the aggregate
-  audit, the exact-edge Random Forest ablation, and the source-feature overlap
-  audit.
-- `code/figures/`: scripts and source data for all manuscript figures.
-- `configs/`: frozen configurations for the six matched model families.
-- `results/matched/`: 20-partition metrics and corrected paired comparisons.
-- `results/ablation/`: exact-edge Random Forest ablation summaries.
+- `code/experiments/`: six matched Baseline--Plus notebooks (`.ipynb`),
+  `matched_aggregate_audit.ipynb`, the primary 10-partition exact-edge Random
+  Forest ablation notebook (`exact_edge_random_forest_ablation_v4_10splits.ipynb`,
+  protocol `v4`, Figure 4), the supplementary 20-partition exact-edge Random
+  Forest ablation notebook (`exact_edge_random_forest_ablation.ipynb`, protocol
+  `v5`), and the train+validation source-feature overlap audit
+  (`source_feature_overlap_audit.ipynb`, protocol `v1.1`).
+- `code/post_review/` and `results/post_review/` contain the supplementary
+  code, model protocols, environment records and aggregate tables.
+- `code/figures/` contains editable diagrams (`.drawio`), Python scripts,
+  figure source data (`data/`), and
+  bundled TeX Gyre Termes fonts (`fonts/`).
+- `configs/`: frozen JSON protocols for the six matched model families, the
+  master protocol (public post-anonymization `v2.1.1`), and the primary RF
+  ablation (`exact_edge_rf_ablation_v4_protocol.json`, `v4`).
+- `results/matched/`: 20-partition metrics, paired comparisons, and the
+  independent mixed-provenance audit summary (`audit_summary.json`).
+- `results/ablation/`: supplementary **20-partition** exact-edge RF robustness
+  check (`v5`). Note that **Figure 4** in the paper plots the primary
+  **10-partition** exact-edge RF ablation (`v4`), whose CSV inputs live in
+  `code/figures/data/fig4a_ablation_configs.csv` and
+  `code/figures/data/fig4b_paired_comparisons.csv`.
 - `results/released_split_reference/`: descriptive results on the original
-  development-used split.
-- `results/source_overlap/`: post-hoc source-feature provenance audit.
+  development-used released split (Table 2).
+- `results/source_overlap/`: post-hoc train+validation source-feature overlap
+  audit (2,210 accounts, Supplementary Fig. S1).
 - `figures/`: vector PDFs used in the manuscript and supplement.
+- `assets/fonts/`: archived copy of the figure fonts (identical to
+  `code/figures/fonts/`).
+- `PROVENANCE.md`: complete hash provenance table (historical executed `v2.1` +
+  `v2.1.1`, archived pre-anonymization `v2.1.1`, and public post-anonymization
+  `v2.1.1`), artifact-to-paper mapping, and environment notes.
+- `THIRD_PARTY_LICENSES.md`: TeX Gyre Termes (GUST Font License 1.0) and
+  external Meta-IFD / HEIG-Phish attribution.
 
-Large datasets, checkpoints, sampled batches, and trained model archives are
-not redistributed. Their provenance and required hashes are documented in
-`DATA.md`.
+Large datasets, trained checkpoints, sampled-batch caches, and node-level
+prediction exports are not redistributed. See `DATA.md` for required external
+inputs and SHA-256 digests.
 
-## Main evaluation
+## Post-review experiments (Tables 4 and 5)
 
-The six model notebooks use the same 20 predetermined stratified partitions
-(seeds 2001--2020). Within each model family, Baseline and Plus share the
-partition, model seed, configuration, decision threshold, and materialized
-sampled inputs. Plus differs only by receiving the 12 additional interaction
-statistics. The primary metric is test Macro-F1 at threshold 0.5.
+Run the following commands from the repository root. We tested the aggregate
+checks with Python 3.12, NumPy and SciPy. They do not read the graph, download
+packages, train models or access individual predictions.
 
-Run these notebooks independently:
+```bash
+python -m pip install numpy==1.26.4 scipy==1.17.1
+python -B code/post_review/verify_results.py
+```
 
-1. `matched_logistic_regression.ipynb`
-2. `matched_random_forest.ipynb`
-3. `matched_lightgbm.ipynb`
-4. `matched_gat.ipynb`
-5. `matched_graphsage.ipynb`
-6. `matched_metaifd.ipynb`
+The checker reconstructs the tabular means and contrasts, then verifies
+the six paired changes, corrected intervals, win counts, FPRs and Holm
+decisions in Table 5. See [the paper mapping](PROVENANCE.md#post-review-results)
+for the input files, units and limits of these checks. To run the regression
+tests, install `pytest` and run
+`python -B -m pytest -q -p no:cacheprovider code/post_review/test_post_review.py`.
 
-After all six outputs are available, run `matched_aggregate_audit.ipynb` to
-verify split identities and recompute the corrected paired comparisons.
+### Train the tabular models on CPU
 
-The exact-edge ablation is reproduced with
-`exact_edge_random_forest_ablation.ipynb`. The descriptive provenance analysis
-is reproduced with `source_feature_overlap_audit.ipynb` using training and
-validation nodes only.
+The three jobs use the same archived Python package in
+[`code/post_review/tabular/source/`](code/post_review/tabular/source/).
+Use a separate environment from the historical and GPU notebooks. The
+installation file targets **CPython 3.12 on Linux x86-64** (including a
+matching WSL2 installation). It contains Linux wheels for PyTorch and PyG.
+The runner verifies all 12 source files against the exported hashes. Its
+preflight checks all 13 distribution versions in `versions.json`, CPU-only
+PyTorch 2.5.0, PyG 2.8.1 and the native extensions. A CUDA build fails the
+check even if no GPU is in use. Keep Python assertions enabled.
+
+```bash
+python3.12 -m venv .venv-post
+source .venv-post/bin/activate
+python -m pip install -r code/post_review/tabular/source/requirements-linux.txt
+python -B code/post_review/run_tabular.py --check-env
+```
+
+Set `HEIG_GRAPH` to the verified [HEIG-Phish file](DATA.md). Choose an
+output directory outside the checkout. For example, with the repository
+and dataset in adjacent directories, run
+
+```bash
+export HEIG_GRAPH="../Phish/processed/data.pt"
+python -B code/post_review/run_tabular.py --graph "$HEIG_GRAPH" --output ../ufe-private
+```
+
+To run just one model, append `--model lr`, `--model lightgbm` or
+`--model rf`. The default launches three separate processes, as in the
+reported experiments. Each gets a new directory containing the original
+source, a local `results/` tree and a private ZIP. This isolates reruns
+because the original `run_study.py` requires a fresh sibling `results/`
+directory. Keep all run directories private. They contain sampled features
+and per-record predictions. Only aggregate files are published here.
+
+For each model the job fits nine variants with five seeds on 20 partitions
+for each of two cohorts (1,800 fits). Validation results are recorded with
+fixed settings. All 45 fits for a given model, cohort and partition are
+frozen before scoring the test records. Table 4 uses the original cohort.
+Table 5 uses the filtered cohort and the sampled full UFE comparison.
+
+### Train the three graph pairs on Kaggle
+
+1. Import one clean notebook from [`code/post_review/gnn/`](code/post_review/gnn/)
+   per job. Enable a CUDA GPU and Internet access for missing dependencies.
+2. Attach exactly one graph at a path ending in `Phish/processed/data.pt`.
+   For Meta-IFD, also attach the [source and pretrained ICVAE files](DATA.md).
+3. Run all cells. Keep each output archive private. Compare the aggregate
+   `v2_20split_per_split.csv` and `final_summary.json` against the corresponding
+   directory in [`results/post_review/gnn/`](results/post_review/gnn/).
+
+All six pairs start from the original stratified partitions (2001–2020).
+The sensitivity analysis removes IDs 611 and 1206 from supervised targets
+before neighborhood sampling. The two nodes can still provide graph
+context. The resulting 2,761 supervised addresses test sensitivity to the
+conflict on the same static graph. This analysis does not test future data
+or another dataset.
+
+## Main matched evaluation (Table 3, Figure 3)
+
+The six matched notebooks evaluate the same 20 predetermined stratified
+partitions (seeds `2001--2020`, five model seeds `12--16` each) with sampled
+two-hop neighborhoods (fanout `[100, 100]`, batch size `512`) and threshold
+`0.5`.
+
+- **Historical executed runs (Table 3):** five non-Meta-IFD pairs ran under
+  protocol `v2.1` (master `3e63674a...`), and Meta-IFD ran under `v2.1.1`
+  (master `3c50b135...`), which added flat `CONFIG` aliases required by the
+  unchanged Meta-IFD training code without altering any substantive setting.
+- **Public notebooks in this repository:** all six matched notebooks use the
+  unified post-anonymization `v2.1.1` protocol.
+
+Run the six notebooks independently (input default `/kaggle/input`, output
+default `/kaggle/working`):
+
+1. `code/experiments/matched_logistic_regression.ipynb`
+2. `code/experiments/matched_random_forest.ipynb`
+3. `code/experiments/matched_lightgbm.ipynb`
+4. `code/experiments/matched_gat.ipynb`
+5. `code/experiments/matched_graphsage.ipynb`
+6. `code/experiments/matched_metaifd.ipynb`
+
+Then run `code/experiments/matched_aggregate_audit.ipynb`. It recomputes the
+canonical SHA-256 of each embedded `protocol` and checks it against
+`protocol.json`, enforces strict per-model `master_protocol_sha256`,
+`protocol_sha256`, `code_sha256`, `source_data_sha256`, `split_key`, and
+`score_cube_sha256` checks, verifies exact test-ID and label equality across
+all six models on all 20 splits, and uses `rtol=0.0, atol=1e-12` for all metric
+assertions. It supports two explicit profiles via environment variables:
+
+| Env var | Default | Purpose |
+|---|---|---|
+| `UFE_AUDIT_PROFILE` | `public_v2_1_1` | `public_v2_1_1` verifies fresh outputs of the six public notebooks in this repo; `historical_executed` verifies the archived mixed `v2.1` + `v2.1.1` outputs that produced Table 3. |
+| `UFE_INPUT_ROOT` | `/kaggle/input` | Root directory searched recursively for `final_summary.json`. |
+| `UFE_OUTPUT_DIR` | `/kaggle/working/matched_v2_1_1_20split_final_aggregation` | Output directory (must not already exist). |
+
+The six pre-anonymization `v2.1.1` per-model `protocol_sha256` values from
+commit `74f4313` are retained in `ARCHIVED_PRE_ANONYMIZATION_V2_1_1_HASHES`
+and `PROVENANCE.md` as read-only provenance records and are no longer matched
+against post-anonymization runs. By contrast, `public_v2_1_1` still actively
+verifies the pre-anonymization `v2.1.1` `master_protocol_sha256`
+(`3c50b135...`) and per-model `CODE_SHA256` identifiers that remain embedded
+in the six public notebooks (see `PROVENANCE.md` for all three hash sets).
+
+## Ablation and overlap audits
+
+- **Primary 10-partition exact-edge RF ablation (Figure 4, `v4`):**
+  notebook `code/experiments/exact_edge_random_forest_ablation_v4_10splits.ipynb`,
+  protocol `configs/exact_edge_rf_ablation_v4_protocol.json`, and summary CSVs
+  used to draw Figure 4 in `code/figures/data/fig4a_ablation_configs.csv` and
+  `code/figures/data/fig4b_paired_comparisons.csv`. Its self-hash constant
+  `PROTOCOL_SHA256` matches the embedded post-anonymization JSON
+  (`e6dde0d1...`), with the archived pre-anonymization hash (`0af851c0...`)
+  retained as `ARCHIVED_PRE_ANONYMIZATION_PROTOCOL_SHA256`.
+- **Supplementary 20-partition exact-edge RF ablation (`v5`):**
+  `code/experiments/exact_edge_random_forest_ablation.ipynb` and
+  `results/ablation/`. Its self-hash constant `PROTOCOL_SHA256` matches the
+  embedded post-anonymization JSON (`0bd494cd...`), with the pre-anonymization
+  value (`1b3ace2c...`) kept as `ARCHIVED_PRE_ANONYMIZATION_PROTOCOL_SHA256`.
+- **Post-hoc source-feature overlap audit (Figure S1, `v1.1`):**
+  `code/experiments/source_feature_overlap_audit.ipynb` and
+  `results/source_overlap/` (2,210 train+validation accounts only; test nodes
+  excluded). Its self-hash constant `PROTOCOL_SHA256` matches the embedded
+  post-anonymization text (`4e8d07b1...`), with the pre-anonymization value
+  (`bbb4bb83...`) kept as `ARCHIVED_PRE_ANONYMIZATION_PROTOCOL_SHA256`.
 
 ## Figure regeneration
+
+Figures 1 and 2 use the editable [framework](code/figures/fig1_framework.drawio)
+and [UFE construction](code/figures/fig2_ufe_construction.drawio) diagrams.
+The matching vector PDFs in [`figures/`](figures/) are the files used
+in the paper. The earlier Python scripts for these two diagrams remain
+available for the review snapshot. They generate the older layouts.
+
+For Figures 3, 4 and S1, run from the repository root
+
+```bash
+FIG_OUT=tmp_figures python code/figures/fig3_matched_effects.py
+FIG_OUT=tmp_figures python code/figures/fig4_ablation.py
+FIG_OUT=tmp_figures python code/figures/figS1_source_overlap.py
+```
+
+The scripts read checked-in CSV/JSON files and bundled fonts under
+`code/figures/fonts/`, do not refit models, and do not overwrite `figures/`.
+
+## Environment for the historical notebooks
+
+`requirements.txt` lists package names without fabricated version pins because
+complete `pip freeze` logs were not archived for all six historical Kaggle runs.
+Known runtime observations are recorded in `PROVENANCE.md`.
+
+### Running on Kaggle
+
+1. Attach a dataset containing `Phish/processed/data.pt` (SHA-256 in
+   `DATA.md`). For `matched_metaifd.ipynb`, also attach the official Meta-IFD
+   source tree containing `model.py`, `run.py`, `attention_conv.py`,
+   **`icvae.py`**, and `pretrain_model/icvae_Phish.pkl`.
+2. A CUDA-enabled GPU is required for all three GNN notebooks (`matched_gat.ipynb`,
+   `matched_graphsage.ipynb`, and `matched_metaifd.ipynb`): each enforces
+   `assert torch.cuda.is_available()` and runs on a single GPU at `cuda:0`.
+   Tabular notebooks (`matched_logistic_regression.ipynb`,
+   `matched_random_forest.ipynb`, `matched_lightgbm.ipynb`) still require
+   PyTorch Geometric / `pyg_lib` to materialize the matched sampled UFE batches.
+3. Run each notebook from `/kaggle/input` -> `/kaggle/working`. Download or
+   attach all six output directories (keeping `final_summary.json`,
+   `protocol.json`, and all 20 `V2_split_*/` folders) when running
+   `matched_aggregate_audit.ipynb`.
+
+### Running on Linux / WSL2
+
+The matched notebooks import `pyg_lib`, whose prebuilt wheels target
+Linux/WSL2/Kaggle rather than native Windows. Install PyTorch first, then the
+matching PyG native wheels (`pyg_lib`, `torch_scatter`, `torch_sparse`) and
+`torch-geometric`, then the remaining dependencies, and verify imports. Use
+**Python 3.10 or 3.11** and pin **`numpy<2`** because all six matched
+notebooks call `.numpy()` and PyTorch 2.1 has known incompatibilities with
+NumPy 2 (`https://github.com/pytorch/pytorch/issues/107302`). The sequence
+below is a candidate **fresh-run** setup matching upstream Meta-IFD's
+PyTorch/PyG reference (*not* fully end-to-end GPU-tested and *not* claimed to
+be an exact archive of every historical Kaggle session; adjust `cu121` to match
+your CUDA driver):
+
+```bash
+# Use Python 3.10 or 3.11
+python3.10 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+# 1. Install PyTorch first (CUDA wheel matching your driver)
+python -m pip install torch==2.1.1 --index-url https://download.pytorch.org/whl/cu121
+# 2. Install matching PyG native extensions and torch-geometric
+python -m pip install --only-binary=:all: pyg_lib torch_scatter torch_sparse -f https://data.pyg.org/whl/torch-2.1.0+cu121.html
+python -m pip install torch-geometric==2.4.0
+# 3. Install remaining tabular, statistical, plotting, and notebook dependencies
+python -m pip install "numpy<2" pandas scipy scikit-learn joblib lightgbm matplotlib fonttools jupyter
+# 4. Verify imports and CUDA availability
+python -c "import torch, torch_geometric, pyg_lib, torch_scatter, torch_sparse, lightgbm, sklearn, numpy; print('numpy:', numpy.__version__, 'torch:', torch.__version__, 'cuda:', torch.cuda.is_available(), 'pyg:', torch_geometric.__version__)"
+```
+
+The six frozen training notebooks still read from `/kaggle/input` and write to
+`/kaggle/working` by default; adjust only those input/output root paths if
+running outside Kaggle. `matched_aggregate_audit.ipynb` accepts
+`UFE_INPUT_ROOT`, `UFE_OUTPUT_DIR`, and `UFE_AUDIT_PROFILE` directly.
+
+## Integrity check
 
 From the repository root:
 
 ```bash
-python code/figures/fig1_framework.py
-python code/figures/fig2_ufe_construction.py
-python code/figures/fig3_matched_effects.py
-python code/figures/fig4_ablation.py
-python code/figures/figS1_source_overlap.py
+sha256sum -c MANIFEST.sha256
 ```
-
-The scripts read checked-in CSV/JSON files and do not refit models.
-
-## Integrity and anonymization
-
-The processed `data.pt` file used by the study has SHA-256
-`8cc653bb389ea1a316f72c3893d0487ab09321552ae022ceaa89cd2499f690e8`.
-The master matched-comparison protocol has archived SHA-256
-`3c50b13557fc897d71787171b2a98be31b8784de4be6fbfa6932ab063ebd1145`.
-
-For double-blind review, identifying protocol prefixes, filenames, notebook
-outputs, and local absolute paths were removed. These anonymity-only edits do
-not change model definitions, seeds, metrics, or result files. Archived code
-and protocol hashes describe the executed pre-sanitization artifacts and are
-therefore not byte hashes of the sanitized notebook files in this snapshot.
 
 ## Scope
 
 The study evaluates stability under repeated partitions of one static,
-transductive benchmark. It does not establish temporal or cross-dataset
-generalization. Risk scores are research outputs and are not findings of
-wrongdoing.
+transductive benchmark (HEIG-Phish). It does not establish temporal or
+cross-dataset generalization. Risk scores are research outputs and are not
+findings of wrongdoing.
 
 ## License
 
-No license is assigned in this review snapshot. The repository owner should
-select an appropriate license before permanent public release.
+The [MIT License](LICENSE) covers the authors' original software and
+associated software documentation, including original code in notebooks.
+See [third-party notices](THIRD_PARTY_LICENSES.md) for the fonts, external
+software, datasets and model weights. The manuscript and its publication
+agreement are separate from this software license.

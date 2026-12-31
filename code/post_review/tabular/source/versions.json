@@ -1,0 +1,15 @@
+{
+  "joblib": "1.6.0",
+  "lightgbm": "4.7.0",
+  "numpy": "1.26.4",
+  "pandas": "3.0.6",
+  "pyg-lib": "0.4.0+pt25cpu",
+  "scikit-learn": "1.10.0",
+  "scipy": "1.17.1",
+  "setuptools": "78.1.0",
+  "threadpoolctl": "3.8.0",
+  "torch": "2.5.0+cpu",
+  "torch-geometric": "2.8.1",
+  "torch-scatter": "2.1.2+pt25cpu",
+  "torch-sparse": "0.6.18+pt25cpu"
+}

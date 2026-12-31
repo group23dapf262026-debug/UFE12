@@ -1,0 +1,32 @@
+{
+  "analysis": "Post-review paired sensitivity following the original within-pair matching rule",
+  "original_matching_rule": "Within each pair and split, baseline and plus share the fixed configuration, train/validation/test node IDs, model seed, threshold, and materialized sampled batches/views. Plus differs only by receiving the 12-dimensional label-free UFE input/branch.",
+  "original_rule": "mean delta >= 0.005, Nadeau-Bengio 95% CI lower bound > 0, and Holm-adjusted p < 0.05",
+  "original_master_protocol_sha256": "4160c945aee6040125c50f1db4f49c70151b3089419079cc835f9fafbc006aef",
+  "input_archives": {
+    "metaifd": "a123288ae0aefee9523b338b37414d0c5c6e4c30144f6c0566867ed137fc595c",
+    "graphsage": "22aa9337f8a923817f68bd96a7e000b0e1319d217efa1d0b580831c751080a3f",
+    "gat": "497935d378697f818a158ed05b589be0305b768a695cac243662ee5eed5c551b",
+    "lr": "72f851c780057971c3bb837661c78ba6f0ee4584a1935db4d9fb89206c5555dd",
+    "lightgbm": "7e1f00d8fa6bb2657923bac706a49ef10c93e434c1091da680efd7a7b968392e",
+    "rf": "fefa49d333e939b4a46d962f290675e94c6d4d90df5c24c5956d458d85ba45fc"
+  },
+  "cohort": "exclude_conflicting_duplicate",
+  "supervised_targets": 2761,
+  "removed_ids": [
+    611,
+    1206
+  ],
+  "n_models": 6,
+  "n_splits": 20,
+  "n_seeds_per_split": 5,
+  "test_train_ratio": "mean filtered n_test / n_train",
+  "nb_intervals": "two-sided 95%, marginal per pair, df=19",
+  "multiplicity": "Holm over the six filtered sampled-Plus versus Base paired tests only",
+  "separate_tabular_runs": true,
+  "distinct_tabular_feature_hashes": 3,
+  "shared_tabular_X_confirmed": false,
+  "across_model_cache_check": "Reported separately. No shared input matrix across model families is claimed.",
+  "n_pass": 6,
+  "original_table_replaced": false
+}

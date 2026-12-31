@@ -1,0 +1,14 @@
+{
+  "all_partitions_finished": true,
+  "contrasts_summary_sha256": "5d76dbf83bb3205c85dfe85062b7a2cde3aa12302e28a0887dfa15cf8a4532b2",
+  "elapsed_seconds": 645.53,
+  "features_sha256": "128e4eafa7eb90b6803aaf45a981dadf36577b440304cae1044889f32c85f106",
+  "fit_count": 1800,
+  "model_key": "lightgbm",
+  "partitions": 40,
+  "per_seed_metrics_sha256": "cf35f71180f746136ca2f463112fc5d2b03350faeb3c9aa9f7cc4a8fb85208a8",
+  "per_split_metrics_sha256": "c893c09c2ca8c0fca530c301e46c81c91ae3dde6bed9f2f549b16f889a558327",
+  "protocol_sha256": "92e8085a4341c453767914825f4eae75fb2f7dfeadeec37a0f76b409b1747664",
+  "score_cubes_sha256": "7468a7d5f317312006b82648552f2d982ead7cf423e8685390246517be52c2c4",
+  "variant_summary_sha256": "159c96090979582b6da35d59964cd0481938cf0f9826c86b963c321d4ec1a169"
+}

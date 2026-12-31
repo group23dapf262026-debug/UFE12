@@ -1,0 +1,427 @@
+{
+  "status": "completed post-review duplicate-exclusion sensitivity Meta-IFD pair on all 20 filtered splits",
+  "excluded_node_ids": [
+    611,
+    1206
+  ],
+  "master_protocol_sha256": "3c50b13557fc897d71787171b2a98be31b8784de4be6fbfa6932ab063ebd1145",
+  "model_key": "metaifd",
+  "model_label": "Meta-IFD",
+  "protocol_sha256": "925c6b983fe15b87dfa962345289921a611d5296e5269ae12d04b64ff1acd728",
+  "code_sha256": "181606c3ba123d68409a412853437fc25a4c7d72b8e9bfb470d61ff684375744",
+  "protocol": {
+    "protocol_id": "ufe-postreview-sensitivity-exclude-dup-metaifd-v1",
+    "status": "POST-REVIEW SENSITIVITY (EXCLUDE CONFLICTING DUPLICATE IDS 611 AND 1206)",
+    "master_protocol_id": "anonymous-matched-all-six-matched-20split-replication-v2.1.1",
+    "master_protocol_sha256": "3c50b13557fc897d71787171b2a98be31b8784de4be6fbfa6932ab063ebd1145",
+    "source_data_sha256": "8cc653bb389ea1a316f72c3893d0487ab09321552ae022ceaa89cd2499f690e8",
+    "model_pair": {
+      "baseline": "Meta-IFD",
+      "plus": "Meta-IFD+"
+    },
+    "dataset": "HEIG-Phish",
+    "target_node": "EOA",
+    "hidden": 128,
+    "learning_rate": 0.001,
+    "contrastive_lambda": 0.1,
+    "views": 3,
+    "batch_size": 512,
+    "fanout": [
+      100,
+      100
+    ],
+    "weight_decay": 0.0005,
+    "max_epochs": 1000,
+    "patience": 50,
+    "threshold": 0.5,
+    "shared_configuration": {
+      "hidden": 128,
+      "learning_rate": 0.001,
+      "contrastive_lambda": 0.1,
+      "views": 3,
+      "batch_size": 512,
+      "fanout": [
+        100,
+        100
+      ],
+      "weight_decay": 0.0005,
+      "max_epochs": 1000,
+      "patience": 50,
+      "threshold": 0.5
+    },
+    "flat_config_aliases": "required by unchanged audited Meta-IFD training code; values are asserted equal to shared_configuration during artifact verification",
+    "configuration_origin": "official Meta-IFD default for both variants; no tuning in v2.1.1",
+    "implementation": {
+      "checkpoint_rule": "official run.py: validation Macro-F1 >= best resets patience; stop when stale > patience; restore best",
+      "source_hashes": {
+        "model.py": "86fcd312eb004500afe72eea6a151189224d9d289f930f34819f974ca3970e3e",
+        "run.py": "0cf5488678c04809c4f69c4f6779039b3b85cadea3f952da50a44181f59539f8",
+        "attention_conv.py": "0080935c16553a59b498c275c1decab96c5d5569a0194f8435cae6ef4db44c1e",
+        "icvae_Phish.pkl": "536c13bc765039c7e1d0fa5ec168e9bfbe47ad92aebd156ccc73de6d194d0bf8"
+      },
+      "matched_views": "same materialized batches and same ICVAE-generated views for both variants and all five seeds within each split"
+    },
+    "matching_rule": "Within each pair and split, baseline and plus share the fixed configuration, train/validation/test node IDs, model seed, threshold, and materialized sampled batches/views. Plus differs only by receiving the 12-dimensional label-free UFE input/branch.",
+    "only_difference_between_variants": "Meta-IFD+ concatenates the same 12 label-free log1p UFE statistics to every row of every view (14 to 26 dimensions)",
+    "split_seeds": [
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020
+    ],
+    "model_seeds": [
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "ufe": {
+      "dimensions": 12,
+      "definition": "rows/count/sum x in/out x call/trans inside each sampled batch",
+      "transform": "log1p",
+      "uses_labels": false,
+      "fanout": [
+        100,
+        100
+      ],
+      "batch_size": 512
+    },
+    "selection_and_blinding": {
+      "hyperparameter_tuning_in_v2_1_1": false,
+      "configurations": "frozen from v1 validation decisions / official Meta-IFD default",
+      "test_materialization": "after validation decisions/checkpoints are frozen within each split",
+      "threshold": 0.5,
+      "early_termination_based_on_results": false
+    },
+    "inference": {
+      "test": "two-sided Nadeau-Bengio corrected resampled t-test on 20 split-level paired deltas",
+      "k": 20,
+      "df": 19,
+      "test_train_ratio": "mean(n_test_i / n_train_i) over 20 filtered splits",
+      "alpha": 0.05,
+      "multiplicity": "Holm correction across the six primary model-pair p-values",
+      "minimum_practical_delta": 0.005,
+      "success_rule": "mean delta >= 0.005, Nadeau-Bengio 95% CI lower bound > 0, and Holm-adjusted p < 0.05"
+    },
+    "reporting_commitment": {
+      "report_all_six_pairs": true,
+      "report_all_twenty_splits": true,
+      "report_v1_and_v2_1_1_separately": true,
+      "do_not_pool_v1_and_v2_1_1_post_hoc": true,
+      "paper_comparison": "Use the already completed author/paper split as Table A. V2.1.1 is Table B replication and is not a direct numerical comparison with the paper table.",
+      "limitations": [
+        "random re-splits reuse the same 2763 labeled nodes",
+        "not an external, temporal, or unseen-dataset holdout",
+        "PyG neighborhood sampling may differ across sessions, but variants within each pair reuse identical materialized inputs"
+      ],
+      "sensitivity_role": "Supplementary R1.3 sensitivity analysis; reported separately from accepted Table 3"
+    },
+    "code_sha256": "181606c3ba123d68409a412853437fc25a4c7d72b8e9bfb470d61ff684375744",
+    "change_control": "Any modification after any V2.1.1 experimental result is viewed requires a new version; v1, unexecuted v2, setup-failed v2.1, v2.1.1, and later versions remain distinguishable.",
+    "parent_protocol_id": "anonymous-matched-metaifd-matched-20split-replication-v2.1.1",
+    "excluded_node_ids": [
+      611,
+      1206
+    ],
+    "split_method": "20 predetermined stratified 60/20/20 splits on 2763 labeled EOAs, then exclude both conflicting-label duplicate entries (611, 1206) from train/val/test before sampling"
+  },
+  "source_data_sha256": "8cc653bb389ea1a316f72c3893d0487ab09321552ae022ceaa89cd2499f690e8",
+  "source_sha256": {
+    "model.py": "86fcd312eb004500afe72eea6a151189224d9d289f930f34819f974ca3970e3e",
+    "run.py": "0cf5488678c04809c4f69c4f6779039b3b85cadea3f952da50a44181f59539f8",
+    "attention_conv.py": "0080935c16553a59b498c275c1decab96c5d5569a0194f8435cae6ef4db44c1e",
+    "icvae_Phish.pkl": "536c13bc765039c7e1d0fa5ec168e9bfbe47ad92aebd156ccc73de6d194d0bf8"
+  },
+  "v2_20split": {
+    "role": "post-review sensitivity (exclude conflicting duplicate IDs 611 & 1206); same static graph context",
+    "split_seeds": [
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020
+    ],
+    "per_split": [
+      {
+        "split_key": "V2_split_2001",
+        "n_train": 1655,
+        "n_val": 553,
+        "n_test": 553,
+        "base": 0.9775505589628629,
+        "plus": 0.9827187598049152,
+        "delta": 0.005168200842052273,
+        "base_val": 0.986753801473386,
+        "plus_val": 0.986387922019136
+      },
+      {
+        "split_key": "V2_split_2002",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.9783460301205127,
+        "plus": 0.9816414460838343,
+        "delta": 0.003295415963321613,
+        "base_val": 0.9804716302123986,
+        "plus_val": 0.9911618480746054
+      },
+      {
+        "split_key": "V2_split_2003",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.9756812587142413,
+        "plus": 0.985279352176488,
+        "delta": 0.009598093462246715,
+        "base_val": 0.9852815274110849,
+        "plus_val": 0.9930089324433846
+      },
+      {
+        "split_key": "V2_split_2004",
+        "n_train": 1655,
+        "n_val": 553,
+        "n_test": 553,
+        "base": 0.9845831492752127,
+        "plus": 0.9893505372985494,
+        "delta": 0.0047673880233366495,
+        "base_val": 0.9856324397337234,
+        "plus_val": 0.9867458795252034
+      },
+      {
+        "split_key": "V2_split_2005",
+        "n_train": 1656,
+        "n_val": 553,
+        "n_test": 552,
+        "base": 0.9745263397753009,
+        "plus": 0.9797096923662909,
+        "delta": 0.005183352590990009,
+        "base_val": 0.9801742842032752,
+        "plus_val": 0.9900794376924896
+      },
+      {
+        "split_key": "V2_split_2006",
+        "n_train": 1657,
+        "n_val": 553,
+        "n_test": 551,
+        "base": 0.9793561307749933,
+        "plus": 0.9896827433139543,
+        "delta": 0.010326612538961055,
+        "base_val": 0.9867661922907311,
+        "plus_val": 0.992652660949345
+      },
+      {
+        "split_key": "V2_split_2007",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.9684441128476436,
+        "plus": 0.97646775915132,
+        "delta": 0.008023646303676357,
+        "base_val": 0.9745805469832934,
+        "plus_val": 0.995210591083724
+      },
+      {
+        "split_key": "V2_split_2008",
+        "n_train": 1655,
+        "n_val": 553,
+        "n_test": 553,
+        "base": 0.9764973742504829,
+        "plus": 0.9808953769245372,
+        "delta": 0.004398002674054324,
+        "base_val": 0.9765320044517928,
+        "plus_val": 0.9882480645906163
+      },
+      {
+        "split_key": "V2_split_2009",
+        "n_train": 1656,
+        "n_val": 553,
+        "n_test": 552,
+        "base": 0.9731738357532513,
+        "plus": 0.983433642891837,
+        "delta": 0.010259807138585653,
+        "base_val": 0.9717658770270902,
+        "plus_val": 0.983807849407663
+      },
+      {
+        "split_key": "V2_split_2010",
+        "n_train": 1655,
+        "n_val": 553,
+        "n_test": 553,
+        "base": 0.9691111537202645,
+        "plus": 0.9830605049071064,
+        "delta": 0.01394935118684193,
+        "base_val": 0.9754371123267556,
+        "plus_val": 0.9860322396726164
+      },
+      {
+        "split_key": "V2_split_2011",
+        "n_train": 1657,
+        "n_val": 552,
+        "n_test": 552,
+        "base": 0.9719625090951688,
+        "plus": 0.9749472831754801,
+        "delta": 0.002984774080311281,
+        "base_val": 0.9896838868859948,
+        "plus_val": 0.9893262819145647
+      },
+      {
+        "split_key": "V2_split_2012",
+        "n_train": 1656,
+        "n_val": 553,
+        "n_test": 552,
+        "base": 0.9774526846669286,
+        "plus": 0.977106202517502,
+        "delta": -0.0003464821494265635,
+        "base_val": 0.9731688989322678,
+        "plus_val": 0.9790348002577864
+      },
+      {
+        "split_key": "V2_split_2013",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.9720885280240446,
+        "plus": 0.9849147203058056,
+        "delta": 0.012826192281761073,
+        "base_val": 0.9750354924770747,
+        "plus_val": 0.9882068183969814
+      },
+      {
+        "split_key": "V2_split_2014",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.976393368977237,
+        "plus": 0.9856509749603163,
+        "delta": 0.009257605983079231,
+        "base_val": 0.9705160106392385,
+        "plus_val": 0.9841677295229285
+      },
+      {
+        "split_key": "V2_split_2015",
+        "n_train": 1656,
+        "n_val": 553,
+        "n_test": 552,
+        "base": 0.9704106802260494,
+        "plus": 0.9804263913501107,
+        "delta": 0.0100157111240613,
+        "base_val": 0.9808783477417533,
+        "plus_val": 0.9908056145817143
+      },
+      {
+        "split_key": "V2_split_2016",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.9798100399667998,
+        "plus": 0.9874899110516818,
+        "delta": 0.007679871084881995,
+        "base_val": 0.9679895483666898,
+        "plus_val": 0.9815882885543568
+      },
+      {
+        "split_key": "V2_split_2017",
+        "n_train": 1655,
+        "n_val": 553,
+        "n_test": 553,
+        "base": 0.9845463806907778,
+        "plus": 0.9930214288775361,
+        "delta": 0.00847504818675826,
+        "base_val": 0.9767847911473565,
+        "plus_val": 0.9878448380908198
+      },
+      {
+        "split_key": "V2_split_2018",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.9738372579145611,
+        "plus": 0.9812114299551981,
+        "delta": 0.00737417204063695,
+        "base_val": 0.9845583097753773,
+        "plus_val": 0.9959470722514201
+      },
+      {
+        "split_key": "V2_split_2019",
+        "n_train": 1655,
+        "n_val": 553,
+        "n_test": 553,
+        "base": 0.9731407828126306,
+        "plus": 0.9878721505178376,
+        "delta": 0.014731367705206999,
+        "base_val": 0.9812259747656512,
+        "plus_val": 0.9896834710552269
+      },
+      {
+        "split_key": "V2_split_2020",
+        "n_train": 1657,
+        "n_val": 553,
+        "n_test": 551,
+        "base": 0.9753253446507436,
+        "plus": 0.9837648723225699,
+        "delta": 0.008439527671826319,
+        "base_val": 0.9838323660509121,
+        "plus_val": 0.9882289759762282
+      }
+    ],
+    "base_mean_over_splits": 0.9756118760609855,
+    "plus_mean_over_splits": 0.9834322589976436,
+    "mean_delta": 0.007820382936658172,
+    "sd_delta": 0.0038341339232420436,
+    "nadeau_bengio": {
+      "se": 0.002374984780617287,
+      "t": 3.292813916317207,
+      "df": 19,
+      "p_two_sided_raw": 0.0038267902658727414,
+      "ci95": [
+        0.0028494826619726585,
+        0.012791283211343686
+      ],
+      "ratio_test_train": 0.333695852787976
+    },
+    "descriptive_wilcoxon_p": 3.814697265625e-06,
+    "splits_plus_better": 19,
+    "splits_tied": 0,
+    "raw_pair_rule_met": true,
+    "global_holm_pending": true
+  },
+  "empty_contrastive_node_types": {
+    "CA": 0,
+    "EOA": 0
+  },
+  "all_20_splits_completed": true,
+  "post_test_selection": false,
+  "protocol_changed_after_results": false,
+  "paper_comparison_in_this_notebook": false
+}

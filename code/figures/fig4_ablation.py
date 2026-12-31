@@ -35,13 +35,16 @@ axA.set_xlim(95.0, 99.6)
 axA.set_xticks([95, 96, 97, 98, 99])
 axA.set_ylim(-0.6, len(A) - 0.4)
 config_labels = [r["configuration"] for r in A]
-config_labels = ["Source + other 11 UFE (8 varying)" if x == "Source + other 11 UFE" else x
-                 for x in config_labels]
+label_map_a = {
+    "Source + incoming transfer value": "Source + trans_in_sum",
+    "Source + other 11 UFE": "Source + other 11 UFE (8 varying)",
+}
+config_labels = [label_map_a.get(x, x) for x in config_labels]
 axA.set_yticks(ya); axA.set_yticklabels(config_labels)
 axA.set_xlabel("Macro-F1 (%), mean ± SD over 10 partitions")
 axA.text(float(A[0]["mean"]) + 0.06, ya[0] + 0.34, "Source 14 mean", fontsize=7.0,
          color=SRC, ha="left", va="center")
-axA.text(-0.72, 1.06, "(a) Feature configurations", transform=axA.transAxes, fontsize=7.5, weight="bold",
+axA.text(-0.72, 1.06, "(a) Random Forest, exact-edge UFE: feature configurations", transform=axA.transAxes, fontsize=7.5, weight="bold",
          ha="left", va="bottom")
 
 # ---------------- (b) paired comparisons ----------------
@@ -65,11 +68,15 @@ axB.text(0.55, yb[-1] - 0.05, "TOST, 90% CI,\nmargin ±0.5 pp", ha="left", va="c
 axB.set_xlim(-0.8, 4.2)
 axB.set_xticks([0, 1, 2, 3, 4])
 axB.set_ylim(-0.6, len(B) - 0.4)
-axB.set_yticks(yb); axB.set_yticklabels([r["comparison"] for r in B])
+label_map_b = {
+    "Source + incoming value \u2212 Source 14": "Source + trans_in_sum \u2212 Source 14",
+    "Full UFE \u2212 Source + incoming value": "Full UFE \u2212 (Source + trans_in_sum)",
+}
+axB.set_yticks(yb); axB.set_yticklabels([label_map_b.get(r["comparison"], r["comparison"]) for r in B])
 axB.set_xlabel("Paired Macro-F1 difference (pp); NB 95% CI unless marked")
-axB.text(-0.72, 1.05, "(b) Predefined paired comparisons", transform=axB.transAxes, fontsize=7.5, weight="bold",
+axB.text(-0.72, 1.05, "(b) Predefined paired comparisons (Random Forest)", transform=axB.transAxes, fontsize=7.5, weight="bold",
          ha="left", va="bottom")
-axB.text(1.03, len(B) - 0.35, "Decision", transform=axB.get_yaxis_transform(), ha="left", va="center",
+axB.text(1.03, len(B) - 0.35, "decision", transform=axB.get_yaxis_transform(), ha="left", va="center",
          fontsize=7.2, color=GREY, style="italic")
 
 for ax in (axA, axB):

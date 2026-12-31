@@ -1,3 +1,6 @@
+# Intentionally unpinned: complete pip-freeze logs were not archived for all
+# historical Kaggle runs. See PROVENANCE.md for documented environment notes.
+# The matched notebooks import pyg_lib (Linux/WSL2/Kaggle wheels required).
 numpy
 pandas
 scipy

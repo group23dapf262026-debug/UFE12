@@ -1,0 +1,13 @@
+joblib==1.6.0
+lightgbm==4.7.0
+numpy==1.26.4
+pandas==3.0.6
+scikit-learn==1.10.0
+scipy==1.17.1
+setuptools==78.1.0
+threadpoolctl==3.8.0
+torch-geometric==2.8.1
+torch @ https://download.pytorch.org/whl/cpu/torch-2.5.0%2Bcpu-cp312-cp312-linux_x86_64.whl#sha256=e55267712c4b1efdf5e044e47ba7e52dc38862a551c841a26c9b0de458cc4a33
+pyg_lib @ https://data.pyg.org/whl/torch-2.5.0%2Bcpu/pyg_lib-0.4.0%2Bpt25cpu-cp312-cp312-linux_x86_64.whl#sha256=8b2047557575182073e94137f2c477c162d137809bec0b99891eba1406e18b0b
+torch_scatter @ https://data.pyg.org/whl/torch-2.5.0%2Bcpu/torch_scatter-2.1.2%2Bpt25cpu-cp312-cp312-linux_x86_64.whl#sha256=66d556de874e0e3d217a126ed6a3771e1c076311040fafa1a0347081983c15f4
+torch_sparse @ https://data.pyg.org/whl/torch-2.5.0%2Bcpu/torch_sparse-0.6.18%2Bpt25cpu-cp312-cp312-linux_x86_64.whl#sha256=2b098ede0093f5f1e993b36dff533a6c6b529d21e8c7f05aa2c049c00bf6a7e5

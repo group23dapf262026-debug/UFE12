@@ -1,0 +1,14 @@
+{
+  "all_partitions_finished": true,
+  "contrasts_summary_sha256": "6ffcad17affb05012f13661ffa5ba5acf0b92acf8a8dcf90e7e4a11ad59d55d5",
+  "elapsed_seconds": 710.52,
+  "features_sha256": "c355a48dafefd778be37d0e3db758663aaae0d0a1340003b9bc5608a533856c6",
+  "fit_count": 1800,
+  "model_key": "rf",
+  "partitions": 40,
+  "per_seed_metrics_sha256": "8790a5e424ca89a25714d7839fead699eb8af9bec07f61184e27fc292851a9c0",
+  "per_split_metrics_sha256": "66bfb85e735bcf4df5650f3ae8f04641c272fc77e6622c2d0c0e7e5de18437c5",
+  "protocol_sha256": "2506ada2befb88023a9a8dfaeb888e701a14e9f91b7f75e07343ca29e841a724",
+  "score_cubes_sha256": "84865ab95d20f52509e4fa5447a921067a74ec2d1ca390aed955d67284bc3bd7",
+  "variant_summary_sha256": "b413c53b0d888a3e84ecca976d747da6491313fc5b29b8dcf18081f2a006b9f4"
+}

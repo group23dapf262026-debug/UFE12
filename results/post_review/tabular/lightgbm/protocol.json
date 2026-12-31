@@ -1,0 +1,72 @@
+{
+  "code_sha256": "0fdc2e35f6b3fe435505660edaabd3e3b7824a1918ddb8b4b18d45d05fc23b91",
+  "cohorts": [
+    "original",
+    "exclude_conflicting_duplicate"
+  ],
+  "exact_features_sha256": "f035043c8f751761f4598139d36401acdbef40d518f1bd8bbf5c407046fbb826",
+  "excluded_node_ids_in_sensitivity_cohort": [
+    611,
+    1206
+  ],
+  "features_sha256": "128e4eafa7eb90b6803aaf45a981dadf36577b440304cae1044889f32c85f106",
+  "frozen_model_config": {
+    "learning_rate": 0.01,
+    "n_estimators": 300,
+    "n_jobs": -1,
+    "objective": "binary",
+    "verbosity": -1
+  },
+  "model_key": "lightgbm",
+  "model_seeds": [
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "procedure": "Use frozen classifiers. Validation recorded only. Lock all variants in each partition before test.",
+  "protocol_id": "ufe197-kaggle-supplementary-lightgbm-v1",
+  "sensitivity": "Use sampled_full_ufe vs base14 after filtering for Holm-6 when all three GNN results arrive.",
+  "shuffle_seed_scheme": {
+    "test": "s*1000+43",
+    "train": "s*1000+17",
+    "validation": "s*1000+29"
+  },
+  "source_data_sha256": "8cc653bb389ea1a316f72c3893d0487ab09321552ae022ceaa89cd2499f690e8",
+  "split_seeds": [
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020
+  ],
+  "statistics": "Holm-4 within model, cohort and UFE mode. TOST control at 0.5 pp. No pooling of seeds as partitions.",
+  "threshold": 0.5,
+  "variants": [
+    "base14",
+    "sampled_full_ufe",
+    "sampled_trans_in_sum",
+    "sampled_other11",
+    "sampled_shuffled",
+    "exact_full_ufe",
+    "exact_trans_in_sum",
+    "exact_other11",
+    "exact_shuffled"
+  ]
+}

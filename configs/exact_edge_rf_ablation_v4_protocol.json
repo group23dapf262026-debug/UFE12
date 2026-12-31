@@ -1,0 +1,152 @@
+{
+  "protocol_id": "anonymous-ablation-ufe-verification-v4",
+  "status": "FROZEN AFTER DIAGNOSTIC FAILURE AND BEFORE MODEL EVALUATION",
+  "frozen_utc": "2026-09-24T01:08:42Z",
+  "supersedes": "anonymous-ablation-ufe-verification-v3",
+  "revision_reason": "The v3 sampler reproducibility guard failed on Ponzi before feature freezing, split generation, model fitting, or metric evaluation. Two materializations with sampler seed 5400 produced identical IDs and labels but different feature hashes. V4 removes random NeighborLoader sampling from UFE construction and uses deterministic exact full-edge incident aggregation.",
+  "v3_diagnostic_failure": {
+    "dataset": "Ponzi",
+    "stage": "sampler reproducibility guard before main feature materialization",
+    "node_count": 441,
+    "sampler_seed": 5400,
+    "ids_and_labels_identical": true,
+    "features_sha256_first": "ae44e5095de6748e229bcb46edda1b62e6873db200ec2497eebfb115425f0db1",
+    "features_sha256_second": "42b42939c439d8dd4d0dc7b133a07519415fd89ddb0a6adcadabdeb8d51aedc0",
+    "model_or_test_metrics_observed": false
+  },
+  "immutable_author_artifacts": {
+    "author_dataset_py_modified": false,
+    "author_data_pt_modified": false,
+    "heig_zip_sha256": "058272194c8fb37869ca3eebdcfc3b086d046337800777c4f468c0a86bc46b3a",
+    "phish_data_pt_sha256": "8cc653bb389ea1a316f72c3893d0487ab09321552ae022ceaa89cd2499f690e8",
+    "ponzi_data_pt_sha256": "61cdeba7b59d5ed041f07821b9f2fe0ad86cb1a36cd2d87b2740af938719e8f4"
+  },
+  "task": "binary node classification",
+  "primary_metric": "Macro-F1 at threshold 0.5",
+  "secondary_metrics": ["PR-AUC", "precision", "recall", "binary-F1", "micro-F1", "FPR", "MCC", "fit time", "inference time"],
+  "model": {
+    "name": "RandomForestClassifier",
+    "reason": "RF+ is the strongest observed plus model and supports direct feature ablation",
+    "search_space": [
+      {"n_estimators": 100, "max_depth": null},
+      {"n_estimators": 100, "max_depth": 10},
+      {"n_estimators": 200, "max_depth": null},
+      {"n_estimators": 200, "max_depth": 10},
+      {"n_estimators": 300, "max_depth": null},
+      {"n_estimators": 300, "max_depth": 10}
+    ],
+    "class_weight": null,
+    "min_samples_leaf": 1,
+    "model_seeds": [12, 13, 14, 15, 16],
+    "threshold": 0.5
+  },
+  "phish_ufe": {
+    "published_features": 14,
+    "added_features": 12,
+    "edge_feature_mode": "exact full-edge incident rows plus edge count and sum",
+    "random_neighbor_sampling": false,
+    "uses_labels": false,
+    "labels_not_used_during_aggregation": true,
+    "graph_scope": "static transductive full graph",
+    "transform": "log1p",
+    "order": ["call_in_rows", "call_out_rows", "call_in_count", "call_out_count", "call_in_sum", "call_out_sum", "trans_in_rows", "trans_out_rows", "trans_in_count", "trans_out_count", "trans_in_sum", "trans_out_sum"],
+    "trans_in_sum_full_feature_index_zero_based": 24,
+    "semantics": "Incoming values aggregate edges whose destination is the target node; outgoing values aggregate edges whose source is the target node. No fanout truncation or seed-batch dependence is present."
+  },
+  "phish_ablation_configurations": [
+    "base14",
+    "ufe12_only",
+    "base14_ufe12",
+    "trans_in_sum_only",
+    "base14_trans_in_sum",
+    "base14_ufe11_without_trans_in_sum",
+    "base14_shuffled_ufe12"
+  ],
+  "ponzi_structural_ufe": {
+    "reason": "Official Ponzi data.pt has no edge_attr tensors, so only exact structural edge-row counts can be computed from the immutable author artifact.",
+    "added_features": 4,
+    "edge_feature_mode": "exact full-edge structural row counts",
+    "random_neighbor_sampling": false,
+    "order": ["call_in_rows", "call_out_rows", "trans_in_rows", "trans_out_rows"],
+    "configurations": ["base14", "rows4_only", "base14_rows4", "base14_in_rows2", "base14_out_rows2", "base14_shuffled_rows4"],
+    "claim_limit": "Ponzi tests cross-dataset replication of the exact structural-row subset only, not the full 12-feature Phish UFE."
+  },
+  "shuffle_control": {
+    "unit": "whole added-feature row vector",
+    "scope": "independently inside train, validation, and test partitions",
+    "within_class": false,
+    "fixed_phish_repetitions": 30,
+    "resplit_repetitions": "one deterministic shuffle per split seed",
+    "purpose": "preserve marginal distributions and within-block dependence while breaking node alignment"
+  },
+  "fixed_paper_split": {
+    "dataset": "Phish",
+    "target_node_type": "EOA",
+    "counts": {"train": 1657, "validation": 553, "test": 553},
+    "scientific_role": "retrospective paper-aligned comparison",
+    "test_previously_viewed_by_project": true,
+    "feature_materialization_scope": "train plus validation are aggregated together before model selection; test is aggregated separately only after the validation decision is written"
+  },
+  "phish_resplit": {
+    "split_method": "stratified random 60/20/20",
+    "split_seeds": [101, 202, 303, 404, 505, 606, 707, 808, 909, 1010],
+    "scientific_role": "pre-registered re-split stability evaluation; not an independent external holdout",
+    "feature_materialization_scope": "all labeled nodes are aggregated once without labels before label-based splitting"
+  },
+  "ponzi_replication": {
+    "target_node_type": "CA",
+    "labeled_nodes": 1342,
+    "positive_nodes": 191,
+    "negative_nodes": 1151,
+    "split_method": "stratified random 60/20/20",
+    "split_seeds": [1201, 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1210, 1211, 1212, 1213, 1214, 1215, 1216, 1217, 1218, 1219, 1220],
+    "scientific_role": "cross-dataset replication of exact structural-row contribution; not direct Phish-to-Ponzi transfer or replication of full weighted UFE"
+  },
+  "phish_superiority_comparisons": [
+    {"left": "base14_ufe12", "right": "base14", "claim": "overall exact UFE contribution"},
+    {"left": "base14_trans_in_sum", "right": "base14", "claim": "single dominant feature contribution"},
+    {"left": "base14_ufe12", "right": "base14_trans_in_sum", "claim": "incremental contribution of the other eleven exact UFE features conditional on trans_in_sum"},
+    {"left": "base14_ufe11_without_trans_in_sum", "right": "base14", "claim": "contribution of the other eleven exact UFE features without trans_in_sum"}
+  ],
+  "equivalence_comparison": {
+    "left": "base14_shuffled_ufe12",
+    "right": "base14",
+    "margin_macro_f1": 0.005,
+    "fixed_split_rule": "90 percent paired node-bootstrap interval entirely inside [-0.005, 0.005]",
+    "resplit_rule": "Nadeau-Bengio corrected TOST at alpha 0.05"
+  },
+  "ponzi_primary_comparison": {"left": "base14_rows4", "right": "base14", "claim": "exact structural-row UFE contribution"},
+  "inference": {
+    "alpha": 0.05,
+    "multiple_comparison_correction": "Holm across four Phish superiority comparisons",
+    "minimum_practical_macro_f1_difference": 0.005,
+    "fixed_split_primary_test": "paired node bootstrap of the mean per-seed Macro-F1 difference; no score ensembling",
+    "fixed_split_secondary_test": "exact McNemar reported separately for each matched seed",
+    "resplit_primary_test": "Nadeau-Bengio corrected resampled t-test using n_test/n_train",
+    "resplit_secondary_descriptive_outputs": "Wilcoxon and naive split bootstrap are reported but not used as the primary inference",
+    "bootstrap_repetitions": 20000,
+    "permutation_importance_repetitions": 30
+  },
+  "diagnostics": {
+    "float_equality_rtol": 0.0001,
+    "float_equality_atol": 1e-8,
+    "exact_aggregation_audit": "Record feature hashes and report exact in/out semantics. No sampled-versus-exact truncation subgroup exists in v4 because model inputs are exact full-edge aggregates.",
+    "degree_analysis_role": "Exact full-graph transaction in-degree <=100 versus >100 is a supplementary activity-level description only.",
+    "ponzi_outgoing_semantics_audit": "Report that call_out_rows and trans_out_rows are constructed directly from source indices of all full-graph edges incident to labeled CA nodes.",
+    "permutation_groups": ["base block", "added-feature block", "trans_in_sum", "other eleven UFE", "V_inv_t plus trans_in_sum"]
+  },
+  "selection_policy": {
+    "hyperparameters_selected_on": "validation only",
+    "selection_rule": "higher Macro-F1, then lower FPR, then higher PR-AUC, then lower config id",
+    "test_used_for_model_selection": false,
+    "changes_after_verification_run": "require a new protocol version and are exploratory"
+  },
+  "reporting": {
+    "fixed_phish_test_label": "retrospective",
+    "phish_resplit_label": "pre-registered re-split stability",
+    "ponzi_label": "cross-dataset exact structural-row contribution replication",
+    "v3_failure_label": "pre-evaluation technical diagnostic; no model result",
+    "temporal_generalization_claim_allowed": false,
+    "external_holdout_claim_allowed": false
+  }
+}

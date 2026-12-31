@@ -1,0 +1,330 @@
+{
+  "status": "completed post-review duplicate-exclusion sensitivity on all 20 filtered splits",
+  "excluded_node_ids": [
+    611,
+    1206
+  ],
+  "model_key": "gat",
+  "model_label": "GAT",
+  "variant_labels": {
+    "base": "GAT-Norm",
+    "plus": "GAT+"
+  },
+  "master_protocol_sha256": "3c50b13557fc897d71787171b2a98be31b8784de4be6fbfa6932ab063ebd1145",
+  "protocol_sha256": "3b9fa27efad4421517a017b00c9b4948ff13ac4a155bd7f3e7c81d715a8b7555",
+  "code_sha256": "d0fde078aff0803bf9b0d658e81d850f18bf37f6e94d6b6a3f03ed56072e65ec",
+  "protocol": {
+    "protocol_id": "ufe-postreview-sensitivity-exclude-dup-gat-v1",
+    "status": "POST-REVIEW SENSITIVITY (EXCLUDE CONFLICTING DUPLICATE IDS 611 AND 1206)",
+    "master_protocol_id": "anonymous-matched-all-six-matched-20split-replication-v2.1.1",
+    "master_protocol_sha256": "3c50b13557fc897d71787171b2a98be31b8784de4be6fbfa6932ab063ebd1145",
+    "source_data_sha256": "8cc653bb389ea1a316f72c3893d0487ab09321552ae022ceaa89cd2499f690e8",
+    "model_pair": {
+      "baseline": "GAT-Norm",
+      "plus": "GAT+"
+    },
+    "shared_configuration": {
+      "hidden": 32,
+      "learning_rate": 0.01
+    },
+    "configuration_origin": "same winner for baseline and plus on the earlier paper-split validation grid",
+    "implementation": {
+      "architecture": "BatchNorm(14)-Linear node encoder; two GATConv layers; four heads; plus adds the matched UFE branch",
+      "dropout": 0.2,
+      "weight_decay": 0.0005,
+      "max_epochs": 1000,
+      "patience": 50,
+      "checkpoint_rule": "strict validation Macro-F1 improvement (>)"
+    },
+    "matching_rule": "Within each pair and split, baseline and plus share the fixed configuration, train/validation/test node IDs, model seed, threshold, and materialized sampled batches/views. Plus differs only by receiving the 12-dimensional label-free UFE input/branch.",
+    "split_seeds": [
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020
+    ],
+    "split_method": "20 predetermined stratified 60/20/20 splits on 2763 labeled EOAs, then exclude both conflicting-label duplicate entries (611, 1206) from train/val/test before sampling",
+    "model_seeds": [
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "primary_metric": "test Macro-F1 at a fixed threshold of 0.5",
+    "ufe": {
+      "dimensions": 12,
+      "definition": "rows/count/sum x in/out x call/trans inside each sampled batch",
+      "transform": "log1p",
+      "uses_labels": false,
+      "fanout": [
+        100,
+        100
+      ],
+      "batch_size": 512
+    },
+    "selection_and_blinding": {
+      "hyperparameter_tuning_in_v2_1_1": false,
+      "configurations": "frozen from v1 validation decisions / official Meta-IFD default",
+      "test_materialization": "after validation decisions/checkpoints are frozen within each split",
+      "threshold": 0.5,
+      "early_termination_based_on_results": false
+    },
+    "inference": {
+      "test": "two-sided Nadeau-Bengio corrected resampled t-test on 20 split-level paired deltas",
+      "k": 20,
+      "df": 19,
+      "test_train_ratio": "mean(n_test_i / n_train_i) over 20 filtered splits",
+      "alpha": 0.05,
+      "multiplicity": "Holm correction across the six primary model-pair p-values",
+      "minimum_practical_delta": 0.005,
+      "success_rule": "mean delta >= 0.005, Nadeau-Bengio 95% CI lower bound > 0, and Holm-adjusted p < 0.05"
+    },
+    "reporting_commitment": {
+      "report_all_six_pairs": true,
+      "report_all_twenty_splits": true,
+      "report_v1_and_v2_1_1_separately": true,
+      "do_not_pool_v1_and_v2_1_1_post_hoc": true,
+      "paper_comparison": "Use the already completed author/paper split as Table A. V2.1.1 is Table B replication and is not a direct numerical comparison with the paper table.",
+      "limitations": [
+        "random re-splits reuse the same 2763 labeled nodes",
+        "not an external, temporal, or unseen-dataset holdout",
+        "PyG neighborhood sampling may differ across sessions, but variants within each pair reuse identical materialized inputs"
+      ],
+      "sensitivity_role": "Supplementary R1.3 sensitivity analysis; reported separately from accepted Table 3"
+    },
+    "code_sha256": "d0fde078aff0803bf9b0d658e81d850f18bf37f6e94d6b6a3f03ed56072e65ec",
+    "change_control": "Any modification after any V2.1.1 experimental result is viewed requires a new version; v1, unexecuted v2, setup-failed v2.1, v2.1.1, and later versions remain distinguishable.",
+    "parent_protocol_id": "anonymous-matched-gat-matched-20split-replication-v2.1.1",
+    "excluded_node_ids": [
+      611,
+      1206
+    ]
+  },
+  "source_data_sha256": "8cc653bb389ea1a316f72c3893d0487ab09321552ae022ceaa89cd2499f690e8",
+  "v2_20split": {
+    "role": "post-review sensitivity (exclude conflicting duplicate IDs 611 & 1206); same static graph context",
+    "per_split": [
+      {
+        "split_key": "V2_split_2001",
+        "n_train": 1655,
+        "n_val": 553,
+        "n_test": 553,
+        "base": 0.8812137681920884,
+        "plus": 0.9657844215299317,
+        "delta": 0.0845706533378433
+      },
+      {
+        "split_key": "V2_split_2002",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.888248859830227,
+        "plus": 0.9735700454924545,
+        "delta": 0.08532118566222746
+      },
+      {
+        "split_key": "V2_split_2003",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.8754798291981526,
+        "plus": 0.970086143780253,
+        "delta": 0.09460631458210045
+      },
+      {
+        "split_key": "V2_split_2004",
+        "n_train": 1655,
+        "n_val": 553,
+        "n_test": 553,
+        "base": 0.8819510458140112,
+        "plus": 0.9801793882074508,
+        "delta": 0.09822834239343958
+      },
+      {
+        "split_key": "V2_split_2005",
+        "n_train": 1656,
+        "n_val": 553,
+        "n_test": 552,
+        "base": 0.8965142126622145,
+        "plus": 0.9693907250969479,
+        "delta": 0.07287651243473336
+      },
+      {
+        "split_key": "V2_split_2006",
+        "n_train": 1657,
+        "n_val": 553,
+        "n_test": 551,
+        "base": 0.9086378799253609,
+        "plus": 0.9767399885807345,
+        "delta": 0.06810210865537358
+      },
+      {
+        "split_key": "V2_split_2007",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.8874134053080531,
+        "plus": 0.9713694597890801,
+        "delta": 0.08395605448102694
+      },
+      {
+        "split_key": "V2_split_2008",
+        "n_train": 1655,
+        "n_val": 553,
+        "n_test": 553,
+        "base": 0.8781227544126906,
+        "plus": 0.9732101560870916,
+        "delta": 0.095087401674401
+      },
+      {
+        "split_key": "V2_split_2009",
+        "n_train": 1656,
+        "n_val": 553,
+        "n_test": 552,
+        "base": 0.8597855702479673,
+        "plus": 0.9735350769002904,
+        "delta": 0.11374950665232308
+      },
+      {
+        "split_key": "V2_split_2010",
+        "n_train": 1655,
+        "n_val": 553,
+        "n_test": 553,
+        "base": 0.8860858349869455,
+        "plus": 0.9709650439635196,
+        "delta": 0.08487920897657408
+      },
+      {
+        "split_key": "V2_split_2011",
+        "n_train": 1657,
+        "n_val": 552,
+        "n_test": 552,
+        "base": 0.8825978000414312,
+        "plus": 0.9619284475984584,
+        "delta": 0.07933064755702723
+      },
+      {
+        "split_key": "V2_split_2012",
+        "n_train": 1656,
+        "n_val": 553,
+        "n_test": 552,
+        "base": 0.8684577606417232,
+        "plus": 0.9669219618268967,
+        "delta": 0.09846420118517352
+      },
+      {
+        "split_key": "V2_split_2013",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.8974441910707522,
+        "plus": 0.977577803888531,
+        "delta": 0.08013361281777875
+      },
+      {
+        "split_key": "V2_split_2014",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.8809778321734761,
+        "plus": 0.97058771207757,
+        "delta": 0.08960987990409386
+      },
+      {
+        "split_key": "V2_split_2015",
+        "n_train": 1656,
+        "n_val": 553,
+        "n_test": 552,
+        "base": 0.8858843527124144,
+        "plus": 0.9749414602927576,
+        "delta": 0.08905710758034324
+      },
+      {
+        "split_key": "V2_split_2016",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.8537731474093428,
+        "plus": 0.9728321843924889,
+        "delta": 0.11905903698314602
+      },
+      {
+        "split_key": "V2_split_2017",
+        "n_train": 1655,
+        "n_val": 553,
+        "n_test": 553,
+        "base": 0.886227866491964,
+        "plus": 0.9768528026694833,
+        "delta": 0.09062493617751932
+      },
+      {
+        "split_key": "V2_split_2018",
+        "n_train": 1656,
+        "n_val": 552,
+        "n_test": 553,
+        "base": 0.8854183350744057,
+        "plus": 0.9727399329645923,
+        "delta": 0.08732159789018656
+      },
+      {
+        "split_key": "V2_split_2019",
+        "n_train": 1655,
+        "n_val": 553,
+        "n_test": 553,
+        "base": 0.8378734944759216,
+        "plus": 0.9695626551683837,
+        "delta": 0.13168916069246206
+      },
+      {
+        "split_key": "V2_split_2020",
+        "n_train": 1657,
+        "n_val": 553,
+        "n_test": 551,
+        "base": 0.893195627898874,
+        "plus": 0.9665424308136433,
+        "delta": 0.07334680291476936
+      }
+    ],
+    "base_mean_over_splits": 0.8807651784284009,
+    "plus_mean_over_splits": 0.971765892056028,
+    "mean_delta": 0.09100071362762714,
+    "sd_delta": 0.015722662160649405,
+    "nadeau_bengio": {
+      "se": 0.009739118165897292,
+      "t": 9.343835045176597,
+      "df": 19,
+      "p_two_sided_raw": 1.552455456889129e-08,
+      "ci95": [
+        0.07061650503767963,
+        0.11138492221757465
+      ],
+      "ratio_test_train": 0.333695852787976
+    },
+    "descriptive_wilcoxon_p": 1.9073486328125e-06,
+    "splits_plus_better": 20,
+    "splits_tied": 0,
+    "raw_pair_rule_met": true,
+    "global_holm_pending": true
+  },
+  "all_20_splits_completed": true,
+  "post_test_selection": false,
+  "protocol_changed_after_results": false,
+  "paper_comparison_in_this_notebook": false
+}

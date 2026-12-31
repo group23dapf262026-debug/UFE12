@@ -21,3 +21,13 @@ tmp_figure_check/
 .venv/
 venv/
 env/
+
+# Post-review environments and private job outputs
+.venv-post/
+.pytest_cache/
+.coverage
+code/post_review/tabular/results/
+ufe197_*.zip
+sensitivity_exclude_dup_20split_*/
+sensitivity_exclude_dup_20split_*.zip
+materialized_cache/

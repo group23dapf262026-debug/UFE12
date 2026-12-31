@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.pdf binary
+*.ttf binary
+*.png binary
+results/ablation/*.csv -text
+
+# Preserve byte-for-byte exports, including intentional CRLFs.
+code/post_review/tabular/source/** -text
+code/post_review/gnn/*.ipynb -text
+code/figures/*.drawio -text
+results/post_review/** -text
