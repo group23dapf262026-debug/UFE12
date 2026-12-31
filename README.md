@@ -1,14 +1,32 @@
-# Local Interaction Statistics (UFE) for Ethereum Phishing Detection
+# Ethereum phishing detection with the Unlabeled Feature Extension (UFE)
 
-Reproducibility artifact for the AMI 2027 camera-ready paper:
-*Beyond Node Attributes: A Controlled Evaluation and Ablation of Local
-Interaction Statistics for Ethereum Phishing Detection*.
+This repository accompanies *Beyond Node Attributes: A Controlled Evaluation and Ablation of Local Interaction Statistics for Ethereum Phishing Detection* (AMI 2027).
+
+UFE adds 12 local interaction statistics to the 14 account attributes in HEIG-Phish.
+Across 20 partitions of the same static graph, mean test Macro-F1 improved by
+1.02 to 9.08 percentage points across six models. The largest gain, for GAT,
+may partly reflect a weaker baseline. These results do not establish temporal
+or cross-dataset generalization.
+
+## Verify the published aggregates
+
+Run from the repository root with Python 3.12 in a fresh environment.
+The check needs neither a GPU nor the graph.
+
+```bash
+python -m pip install numpy==1.26.4 scipy==1.17.1
+python -B code/post_review/verify_results.py
+```
+
+Expect 54 variant means, 72 contrasts and 120 paired partition results.
+See the [Table 3 estimates](results/matched/paired_comparisons.csv) and
+[Table 5 sensitivity results](results/post_review/holm6_sensitivity.csv).
+
+![Paired changes in Macro-F1 and false-positive rates for six HEIG-Phish models](assets/fig3_preview.png)
 
 The [review snapshot](https://github.com/group23dapf262026-debug/ufe-review-artifact/tree/74f4313f9a735324961d57ccd48f0509d2b9ef7e)
-preserves the original release. This revision documents the differences
-between the executed protocols and public notebooks, updates Figures 1–2,
-and adds the post-review experiments. The six primary training notebooks
-and their reported scores are unchanged.
+preserves the original release. The six primary notebooks retain their original
+executable cells. Markdown and notebook metadata have been updated for clarity.
 
 | Goal | Start here |
 |---|---|
@@ -61,14 +79,8 @@ inputs and SHA-256 digests.
 
 ## Post-review experiments (Tables 4 and 5)
 
-Run the following commands from the repository root. We tested the aggregate
-checks with Python 3.12, NumPy and SciPy. They do not read the graph, download
-packages, train models or access individual predictions.
-
-```bash
-python -m pip install numpy==1.26.4 scipy==1.17.1
-python -B code/post_review/verify_results.py
-```
+Use the [verification commands](#verify-the-published-aggregates) above.
+The checker operates on published partition means. It does not train models or access individual predictions.
 
 The checker reconstructs the tabular means and contrasts, then verifies
 the six paired changes, corrected intervals, win counts, FPRs and Holm
@@ -220,8 +232,10 @@ FIG_OUT=tmp_figures python code/figures/fig4_ablation.py
 FIG_OUT=tmp_figures python code/figures/figS1_source_overlap.py
 ```
 
+On PowerShell, set `$env:FIG_OUT = "tmp_figures"` once and run the Python commands without the inline environment assignments.
+
 The scripts read checked-in CSV/JSON files and bundled fonts under
-`code/figures/fonts/`, do not refit models, and do not overwrite `figures/`.
+`code/figures/fonts/`, do not refit models, and do not overwrite `figures/`. Figure 4 uses the same data and labels as the manuscript PDF, with minor differences in label placement and typography.
 
 ## Environment for the historical notebooks
 

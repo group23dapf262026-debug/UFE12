@@ -10,6 +10,13 @@ This document records the complete hash lineage between:
 3. **Public post-anonymization `v2.1.1` notebooks/configs (`public_v2_1_1`)**
    distributed in this repository.
 
+The frozen master protocol uses the historical phrase “setup-failed v2.1”.
+The setup issue applied to Meta-IFD. The other five pairs completed under
+v2.1, as recorded in the [execution audit](results/matched/audit_summary.json).
+We preserve the original configuration files and code cells. Notebook metadata
+and explanatory Markdown may differ from the review snapshot. The manifest
+records the current file hashes.
+
 ## Why commit `74f4313` failed hash checks
 
 During double-blind anonymization, protocol ID prefixes were renamed from
@@ -83,6 +90,7 @@ raw byte hash of the sanitized `.ipynb` file.
 
 | Manuscript element | Artifact file(s) | Protocol / Scope |
 |---|---|---|
+| Table 1 (graph statistics) | [HEIG-Phish data and verification](DATA.md) | Processed graph from Meta-IFD |
 | Table 2 (released split) | `results/released_split_reference/paper_vs_reproduced.csv` | Development-used split `1657/553/553` |
 | Table 3 (6 matched pairs) | `results/matched/primary_metrics.csv`, `compact_inference.csv`, `paired_comparisons.csv`, `audit_summary.json` | 20 partitions (`2001--2020`), sampled UFE (`v2.1` x5 + `v2.1.1` Meta-IFD) |
 | Table 4 | [Tabular ablations](results/post_review/tabular/) | Fixed settings, original cohort |

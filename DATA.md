@@ -4,7 +4,7 @@
 
 Obtain the processed HEIG-Phish graph from the official Meta-IFD release:
 
-`https://github.com/GISec-Team/Meta-IFD`
+[Meta-IFD source and dataset instructions](https://github.com/GISec-Team/Meta-IFD/tree/439c6daa936f67f19486be76642e690a2153d0c5#datasets). Follow the dataset link under **Datasets** for the processed PyG graph. Check the digest below before loading the file.
 
 Expected location in the released layout:
 
@@ -31,6 +31,7 @@ the external dataset release.
 
 ## Meta-IFD source code and pretrained checkpoint
 
+Use the source tree linked above. Preserve line endings when extracting it.
 Both Meta-IFD experiments require the official Meta-IFD source tree
 and pretrained IC-VAE checkpoint. The primary and sensitivity notebooks check exact SHA-256
 digests on the four files in `EXPECTED_SOURCE_SHA256`:
@@ -41,7 +42,7 @@ digests on the four files in `EXPECTED_SOURCE_SHA256`:
 | `run.py` | `0cf5488678c04809c4f69c4f6779039b3b85cadea3f952da50a44181f59539f8` | Yes |
 | `attention_conv.py` | `0080935c16553a59b498c275c1decab96c5d5569a0194f8435cae6ef4db44c1e` | Yes |
 | `pretrain_model/icvae_Phish.pkl` | `536c13bc765039c7e1d0fa5ec168e9bfbe47ad92aebd156ccc73de6d194d0bf8` | Yes |
-| `icvae.py` | Upstream file from the same official Meta-IFD commit | Required at runtime |
+| `icvae.py` | `13620f0a6777365e99d04885e80e609fe6f46f35fe1230fb65f64ef1b83e0b83` | Required at runtime, verify manually |
 
 **Important runtime dependency (`icvae.py`):** keep `icvae.py` alongside
 `model.py`, `run.py`, and `attention_conv.py` in the same Meta-IFD source

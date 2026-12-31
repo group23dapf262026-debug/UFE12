@@ -31,3 +31,4 @@ ufe197_*.zip
 sensitivity_exclude_dup_20split_*/
 sensitivity_exclude_dup_20split_*.zip
 materialized_cache/
+tmp_figures/
