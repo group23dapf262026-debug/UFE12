@@ -8,9 +8,31 @@ Across 20 partitions of the same static graph, mean test Macro-F1 improved by
 may partly reflect a weaker baseline. These results do not establish temporal
 or cross-dataset generalization.
 
-Download the [camera-ready release](https://github.com/group23dapf262026-debug/UFE12/releases/tag/v1.0.0-camera-ready) at commit [`18d46cd`](https://github.com/group23dapf262026-debug/UFE12/tree/18d46cd056b0e72727bc58df2642111f258f4882). The release keeps the original files published before the repository was renamed UFE12.
+Download the [camera-ready release](https://github.com/group23dapf262026-debug/UFE12/releases/tag/v1.0.0-camera-ready) at commit [`18d46cd`](https://github.com/group23dapf262026-debug/UFE12/tree/18d46cd056b0e72727bc58df2642111f258f4882). The release keeps the original files published before the repository was renamed UFE12. The [review snapshot](https://github.com/group23dapf262026-debug/UFE12/tree/74f4313f9a735324961d57ccd48f0509d2b9ef7e) preserves the original double-blind release.
 
-## Verify the published aggregates
+| Goal | Start here |
+|---|---|
+| Check Tables 4 and 5 without the graph or a GPU | [Quick start](#quick-start) |
+| Train LR, RF and LightGBM for Tables 4 and 5 | [Python package and isolated CPU jobs](#train-the-tabular-models-on-cpu) |
+| Train the three GNN pairs for Table 5 | [Kaggle notebooks](#train-the-three-graph-pairs-on-kaggle) |
+| Reproduce Table 3 and Figure 3 | [Original paired experiments](#main-matched-evaluation-table-3-figure-3) |
+| Trace a table or figure to its inputs | [Provenance](PROVENANCE.md#4-paper-table-and-figure-mapping) |
+
+## Framework overview
+
+![Paired evaluation of Baseline and Plus models on HEIG-Phish](assets/fig1_preview.png)
+
+On each partition, we train *Baseline* (14 source attributes) and *Plus* (source attributes plus the 12 label-free UFE statistics) separately under matched partitions, sampled neighborhoods, random seeds, hyperparameters, and decision thresholds. Integration matches each model family: tabular classifiers concatenate `[X || U]` (26-D); GAT and GraphSAGE concatenate a 32-D source branch with a 16-D UFE branch (48-D); and Meta-IFD appends UFE to each 14-D view (26-D per view).
+
+## Main results
+
+![Paired changes in Macro-F1 and false-positive rates for six HEIG-Phish models](assets/fig3_preview.png)
+
+Across 20 predetermined stratified partitions of HEIG-Phish, UFE increased mean test Macro-F1 by 1.02 to 9.08 percentage points, improved all six models on every partition (20/20), and reduced mean false-positive rates for every model. After excluding both records of the conflicting-label address, all six gains remained statistically significant after Holm-6 correction (20/20 wins for five models; 19/20 for Meta-IFD). See the [Table 3 estimates](results/matched/paired_comparisons.csv) and [Table 5 sensitivity results](results/post_review/holm6_sensitivity.csv).
+
+The six primary notebooks retain their original executable cells. Markdown and notebook metadata have been updated for clarity.
+
+## Quick start
 
 Run from the repository root with Python 3.12 in a fresh environment.
 The check needs neither a GPU nor the graph.
@@ -21,25 +43,17 @@ python -B code/post_review/verify_results.py
 ```
 
 Expect 54 variant means, 72 contrasts and 120 paired partition results.
-See the [Table 3 estimates](results/matched/paired_comparisons.csv) and
-[Table 5 sensitivity results](results/post_review/holm6_sensitivity.csv).
 
-![Paired changes in Macro-F1 and false-positive rates for six HEIG-Phish models](assets/fig3_preview.png)
+To verify file integrity across the repository:
 
-The [review snapshot](https://github.com/group23dapf262026-debug/UFE12/tree/74f4313f9a735324961d57ccd48f0509d2b9ef7e)
-preserves the original release. The six primary notebooks retain their original
-executable cells. Markdown and notebook metadata have been updated for clarity.
+```bash
+sha256sum -c MANIFEST.sha256
+```
 
-| Goal | Start here |
-|---|---|
-| Check Tables 4 and 5 without the graph or a GPU | [Aggregate verification](#post-review-experiments-tables-4-and-5) |
-| Train LR, RF and LightGBM for Tables 4 and 5 | [Python package and isolated CPU jobs](#train-the-tabular-models-on-cpu) |
-| Train the three GNN pairs for Table 5 | [Kaggle notebooks](#train-the-three-graph-pairs-on-kaggle) |
-| Reproduce Table 3 and Figure 3 | [Original paired experiments](#main-matched-evaluation-table-3-figure-3) |
-| Trace a table or figure to its inputs | [Provenance](PROVENANCE.md#4-paper-table-and-figure-mapping) |
+## Repository structure
 
-## Repository layout
-
+- `assets/`: README preview images (`fig1_preview.png`, `fig3_preview.png`) and
+  archived figure fonts (`assets/fonts/`, identical to `code/figures/fonts/`).
 - `code/experiments/`: six matched Baseline--Plus notebooks (`.ipynb`),
   `matched_aggregate_audit.ipynb`, the primary 10-partition exact-edge Random
   Forest ablation notebook (`exact_edge_random_forest_ablation_v4_10splits.ipynb`,
@@ -67,8 +81,6 @@ executable cells. Markdown and notebook metadata have been updated for clarity.
 - `results/source_overlap/`: post-hoc train+validation source-feature overlap
   audit (2,210 accounts, Supplementary Fig. S1).
 - `figures/`: vector PDFs used in the manuscript and supplement.
-- `assets/fonts/`: archived copy of the figure fonts (identical to
-  `code/figures/fonts/`).
 - `PROVENANCE.md`: complete hash provenance table (historical executed `v2.1` +
   `v2.1.1`, archived pre-anonymization `v2.1.1`, and public post-anonymization
   `v2.1.1`), artifact-to-paper mapping, and environment notes.
@@ -81,7 +93,7 @@ inputs and SHA-256 digests.
 
 ## Post-review experiments (Tables 4 and 5)
 
-Use the [verification commands](#verify-the-published-aggregates) above.
+Use the [verification commands](#quick-start) above.
 The checker operates on published partition means. It does not train models or access individual predictions.
 
 The checker reconstructs the tabular means and contrasts, then verifies
@@ -319,3 +331,18 @@ associated software documentation, including original code in notebooks.
 See [third-party notices](THIRD_PARTY_LICENSES.md) for the fonts, external
 software, datasets and model weights. The manuscript and its publication
 agreement are separate from this software license.
+
+## Citation
+
+If you use this repository, please cite:
+
+```bibtex
+@inproceedings{tran2027ufe,
+  author    = {Tran, Thanh Dat and Duong, Duy Loi and Hoang, Duy Luu and Tran, Minh Huy and Le, Thu and Le, Nhat-Tung},
+  title     = {Beyond Node Attributes: A Controlled Evaluation and Ablation of Local Interaction Statistics for Ethereum Phishing Detection},
+  booktitle = {Proceedings of AMI 2027},
+  year      = {2027},
+  note      = {To appear, Paper \#197},
+  url       = {https://github.com/group23dapf262026-debug/UFE12}
+}
+```
