@@ -1,12 +1,14 @@
-# Ethereum phishing detection with the Unlabeled Feature Extension (UFE)
+# UFE12 · Ethereum phishing detection with the Unlabeled Feature Extension
 
 This repository accompanies *Beyond Node Attributes: A Controlled Evaluation and Ablation of Local Interaction Statistics for Ethereum Phishing Detection* (AMI 2027).
 
-UFE adds 12 local interaction statistics to the 14 account attributes in HEIG-Phish.
+The Unlabeled Feature Extension (UFE) adds 12 local interaction statistics to the 14 account attributes in HEIG-Phish.
 Across 20 partitions of the same static graph, mean test Macro-F1 improved by
 1.02 to 9.08 percentage points across six models. The largest gain, for GAT,
 may partly reflect a weaker baseline. These results do not establish temporal
 or cross-dataset generalization.
+
+Download the [camera-ready release](https://github.com/group23dapf262026-debug/UFE12/releases/tag/v1.0.0-camera-ready) at commit [`18d46cd`](https://github.com/group23dapf262026-debug/UFE12/tree/18d46cd056b0e72727bc58df2642111f258f4882). The release keeps the original files published before the repository was renamed UFE12.
 
 ## Verify the published aggregates
 
@@ -24,7 +26,7 @@ See the [Table 3 estimates](results/matched/paired_comparisons.csv) and
 
 ![Paired changes in Macro-F1 and false-positive rates for six HEIG-Phish models](assets/fig3_preview.png)
 
-The [review snapshot](https://github.com/group23dapf262026-debug/ufe-review-artifact/tree/74f4313f9a735324961d57ccd48f0509d2b9ef7e)
+The [review snapshot](https://github.com/group23dapf262026-debug/UFE12/tree/74f4313f9a735324961d57ccd48f0509d2b9ef7e)
 preserves the original release. The six primary notebooks retain their original
 executable cells. Markdown and notebook metadata have been updated for clarity.
 
